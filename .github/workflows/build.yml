@@ -9,8 +9,6 @@ on: [ pull_request, push ]
 jobs:
   build:
     runs-on: ubuntu-24.04
-    permissions:
-      contents: write
     steps:
       - name: checkout repository
         uses: actions/checkout@v6
@@ -30,7 +28,3 @@ jobs:
         with:
           name: Artifacts
           path: build/libs/
-      - name: Upload Release
-        uses: cssnr/upload-release-action@v1.0.1
-        with:
-          files: build/libs/
