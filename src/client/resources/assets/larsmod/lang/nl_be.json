@@ -1,0 +1,14 @@
+{
+  "config.playerhighlighter.toggle": "Houd gemarkeerd",
+  "config.playerhighlighter.hold": "Markeer",
+  "config.playerhighlighter.dir": "Toon richtingsaanwijzingen",
+  "config.playerhighlighter.icon": "Toon pictogrammen",
+  "key.category.larsmod.general": "LarsMod",
+  "command.status": "is momenteel %s",
+  "command.autogreet.self_greeting": "Zelf begroeting %s",
+  "command.autogreet.other_greeting": "Andere begroeting %s",
+  "command.autogreet.general": "Automatische begroeting: %s.",
+  "on": "Ingeschakeld",
+  "off": "Uitgeschakeld",
+  "command.toggle": "geschakeld naar %s"
+}
