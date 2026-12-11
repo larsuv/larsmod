@@ -405,97 +405,93 @@ public class LarsModClientMod implements ClientModInitializer {
             ))).then(literal("playerHighlighter")
 						.then(literal("track").executes(ctx->{
 							if (Objects.equals(CONFIG.trackPlayer, "")){
-								ctx.getSource().sendFeedback(Component.literal("Currently tracking nobody."));
+								ctx.getSource().sendFeedback(Component.translatable("command.playerhighlighter.general", Component.translatable("command.not_tracking")));
 								return 1;
 							}
-							ctx.getSource().sendFeedback(Component.literal("Currently tracking \"" + CONFIG.trackPlayer + "\"."));
+							ctx.getSource().sendFeedback(Component.translatable("command.playerhighlighter.general", Component.translatable("command.tracking.status",CONFIG.trackPlayer)));
 							return 1;
 						}).then(argument("player", StringArgumentType.word()).suggests(new PlayerSuggestionProvider()).executes(ctx->{
 							CONFIG.trackPlayer = StringArgumentType.getString(ctx, "player");
 							CONFIG.save();
-							ctx.getSource().sendFeedback(Component.literal("Now tracking \""+CONFIG.trackPlayer+"\"."));
+							ctx.getSource().sendFeedback(Component.translatable("command.playerhighlighter.general", Component.translatable("command.start_tracking", CONFIG.trackPlayer)));
 							return 1;
 						})).then(literal("stop").executes(ctx->{
 							String prev = CONFIG.trackPlayer;
 							CONFIG.trackPlayer = "";
 							CONFIG.save();
-							ctx.getSource().sendFeedback(Component.literal("Stopped tracking \"" + prev + "\"."));
+							ctx.getSource().sendFeedback(Component.translatable("command.playerhighlighter.general", Component.translatable("command.stop_tracking", prev)));
 							return 1;
 						})))
 						.then(literal("keepHighlighted")
 								.executes(ctx -> {
-									ctx.getSource().sendFeedback(Component.translatable("config.playerhighlighter.toggle", Component.translatable("command.status",CONFIG.keepHighlighted ? Component.translatable("on") : Component.translatable("off"))));
+									ctx.getSource().sendFeedback(Component.translatable("command.playerhighlighter.general", Component.translatable("command.playerhighlighter.toggle", Component.translatable("command.status",CONFIG.keepHighlighted ? Component.translatable("on") : Component.translatable("off")))));
 									return 1;
 								})
 										.then(literal("enable").executes(ctx -> {
 											CONFIG.keepHighlighted = true;
 											CONFIG.save();
-											ctx.getSource().sendFeedback(Component.literal("Keep highlighted enabled."));
+											ctx.getSource().sendFeedback(Component.translatable("command.playerhighlighter.general", Component.translatable("command.playerhighlighter.toggle", Component.translatable("on"))));
 											return 1;
 										}))
 										.then(literal("disable").executes(ctx -> {
 											CONFIG.keepHighlighted = false;
 											CONFIG.save();
-											ctx.getSource().sendFeedback(Component.literal("Keep highlighted disabled."));
+											ctx.getSource().sendFeedback(Component.translatable("command.playerhighlighter.general", Component.translatable("command.playerhighlighter.toggle", Component.translatable("off"))));
 											return 1;
 										}))
 										.then(literal("toggle").executes(ctx -> {
-											
 											CONFIG.keepHighlighted = !CONFIG.keepHighlighted;
 											CONFIG.save();
-											ctx.getSource().sendFeedback(Component.literal("Keep highlighted " + (CONFIG.keepHighlighted ? "enabled" : "disabled") + "."));
+											ctx.getSource().sendFeedback(Component.translatable("command.playerhighlighter.general", Component.translatable("command.playerhighlighter.toggle", Component.translatable("command.status", (CONFIG.keepHighlighted ? Component.translatable("on"): Component.translatable("off"))))));
 											return 1;
 										})))
 						.then(literal("showDirections")
-								.then(literal("status")
 										.executes(ctx -> {
-											ctx.getSource().sendFeedback(Component.literal("Show directions is " + (CONFIG.showDirections ? "enabled" : "disabled") + "."));
+											ctx.getSource().sendFeedback(Component.translatable("command.playerhighlighter.general", Component.translatable("command.playerhighlighter.dir", Component.translatable("command.status",CONFIG.showDirections ? Component.translatable("on") : Component.translatable("off")))));
 											return 1;
 										})
 										.then(literal("enable").executes(ctx -> {
 											CONFIG.showDirections = true;
 											CONFIG.save();
-											ctx.getSource().sendFeedback(Component.literal("Show directions enabled."));
+											ctx.getSource().sendFeedback(Component.translatable("command.playerhighlighter.general", Component.translatable("command.playerhighlighter.dir", Component.translatable("on"))));
 											return 1;
 										}))
 										.then(literal("disable").executes(ctx -> {
 											CONFIG.showDirections = false;
 											CONFIG.save();
-											ctx.getSource().sendFeedback(Component.literal("Show directions disabled."));
+											ctx.getSource().sendFeedback(Component.translatable("command.playerhighlighter.general", Component.translatable("command.playerhighlighter.dir", Component.translatable("off"))));
 											return 1;
 										}))
 										.then(literal("toggle").executes(ctx -> {
-											
 											CONFIG.showDirections = !CONFIG.showDirections;
 											CONFIG.save();
-											ctx.getSource().sendFeedback(Component.literal("Show directions " + (CONFIG.showDirections ? "enabled" : "disabled") + "."));
+											ctx.getSource().sendFeedback(Component.translatable("command.playerhighlighter.general", Component.translatable("command.playerhighlighter.dir", Component.translatable("command.status", (CONFIG.showDirections ? Component.translatable("on"): Component.translatable("off"))))));
 											return 1;
 										})))
 						.then(literal("showIcon")
 								.executes(ctx -> {
-											ctx.getSource().sendFeedback(Component.literal("Show icon is " + (CONFIG.showIcon ? "enabled" : "disabled") + "."));
+									ctx.getSource().sendFeedback(Component.translatable("command.playerhighlighter.general", Component.translatable("command.playerhighlighter.icon", Component.translatable("command.status",CONFIG.showIcon ? Component.translatable("on") : Component.translatable("off")))));
 											return 1;
 										})
 										.then(literal("enable").executes(ctx -> {
 											CONFIG.showIcon = true;
 											CONFIG.save();
-											ctx.getSource().sendFeedback(Component.literal("Show icon enabled."));
+											ctx.getSource().sendFeedback(Component.translatable("command.playerhighlighter.general", Component.translatable("command.playerhighlighter.icon", Component.translatable("on"))));
 											return 1;
 										}))
 										.then(literal("disable").executes(ctx -> {
 											CONFIG.showIcon = false;
 											CONFIG.save();
-											ctx.getSource().sendFeedback(Component.literal("Show icon disabled."));
+											ctx.getSource().sendFeedback(Component.translatable("command.playerhighlighter.general", Component.translatable("command.playerhighlighter.icon", Component.translatable("off"))));
 											return 1;
 										}))
 										.then(literal("toggle").executes(ctx -> {
-											
 											CONFIG.showIcon = !CONFIG.showIcon;
 											CONFIG.save();
-											ctx.getSource().sendFeedback(Component.literal("Show icon " + (CONFIG.showIcon ? "enabled" : "disabled") + "."));
+											ctx.getSource().sendFeedback(Component.translatable("command.playerhighlighter.general", Component.translatable("command.playerhighlighter.icon", Component.translatable("command.status", (CONFIG.showIcon ? Component.translatable("on"): Component.translatable("off"))))));
 											return 1;
 										}))))
-				)));
+				));
 		LOGGER.info("[LarsMod] Client initialized");
 	}
 }
