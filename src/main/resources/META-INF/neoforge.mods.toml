@@ -27,7 +27,7 @@ displayName="${mod_name}" #mandatory
 #updateJSONURL="https://change.me.example.invalid/updates.json" #optional
 
 # A URL for the "homepage" for this mod, displayed in the mod UI
-displayURL="https://change.me.to.your.mods.homepage.example.invalid/" #optional
+displayURL="https://github.com/larsuv/larsmod" #optional
 
 # A file name (in the root of the mod JAR) containing a logo for display
 #logoFile="examplemod.png" #optional
@@ -40,7 +40,7 @@ authors="LarsCrafter14"
 
 # The description text for the mod (multi line!) (#mandatory)
 description='''
-Example mod description.
+This mod highlights players when you hold TAB or press I.\nThis mod auto greets when you or others join a server.
 '''
 
 # The [[mixins]] block allows you to declare your mixin config to FML so that it gets loaded.
