@@ -1,9 +1,6 @@
 package com.larscrafter14.larsmod;
 
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -23,8 +20,45 @@ public class LarsModClientConfig {
 
     public static final ModConfigSpec.BooleanValue otherEnabled = BUILDER
             .define("otherEnabled", true);
-    public static final ModConfigSpec.ConfigValue<ArrayList<Pair<String, ArrayList<String>>>> otherGreetings = BUILDER
-            .define("otherGreetings", new ArrayList<>());
+    // In your config class
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> otherGreetings = BUILDER
+            .comment("Format: \"key:greeting1,greeting2,greeting3\"")
+            .comment("Example: \"Steve:Hello,Hi there,Welcome\"")
+            .defineListAllowEmpty("otherGreetings", ArrayList::new, () -> "example:hello,hi", o -> o instanceof String);
+
+    // Helper that returns the type you actually want
+    public static ArrayList<Pair<String, ArrayList<String>>> getOtherGreetingsParsed() {
+        ArrayList<Pair<String, ArrayList<String>>> result = new ArrayList<>();
+        for (String entry : otherGreetings.get()) {
+            int colon = entry.indexOf(':');
+            if (colon <= 0) continue; // skip invalid lines
+
+            String key = entry.substring(0, colon).trim();
+            String rest = entry.substring(colon + 1).trim();
+
+            ArrayList<String> greetings = new ArrayList<>();
+            if (!rest.isEmpty()) {
+                for (String g : rest.split(",")) {
+                    String trimmed = g.trim();
+                    if (!trimmed.isEmpty()) greetings.add(trimmed);
+                }
+            }
+            result.add(Pair.of(key, greetings));
+        }
+        return result;
+    }
+
+    // Optional: way to write back if you need to modify it at runtime
+    public static void setOtherGreetingsParsed(List<Pair<String, ArrayList<String>>> data) {
+        List<String> serialized = new ArrayList<>();
+        for (Pair<String, ArrayList<String>> pair : data) {
+            String key = pair.getD();
+            String joined = String.join(",", pair.getL());
+            serialized.add(key + ":" + joined);
+        }
+        otherGreetings.set(serialized);
+        otherGreetings.save(); // or whatever save method you use
+    }
 
     public static final ModConfigSpec.BooleanValue keepHighlighted = BUILDER
             .define("keepHighlighted", false);
@@ -33,7 +67,7 @@ public class LarsModClientConfig {
     public static final ModConfigSpec.BooleanValue showIcon = BUILDER
             .define("showIcon", true);
     public static ModConfigSpec.ConfigValue<String> trackPlayer = BUILDER
-            .define("trackPlayer", "");;
+            .define("trackPlayer", "");
 
     static final ModConfigSpec SPEC = BUILDER.build();
 

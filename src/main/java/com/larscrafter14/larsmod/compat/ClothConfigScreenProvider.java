@@ -26,7 +26,12 @@ public final class ClothConfigScreenProvider {
 			this.d = d;
 			this.l = l;
 		}
-		public D getD() {
+
+        public static Pair<String, ArrayList<String>> of(String key, ArrayList<String> greetings) {
+            return new Pair<>(key, greetings);
+        }
+
+        public D getD() {
 			return d;
 		}
 		public L getL() {
@@ -49,32 +54,32 @@ public final class ClothConfigScreenProvider {
 		ConfigCategory highlight = builder.getOrCreateCategory(Component.translatable("config.category.playerhighlighter"));
 		highlight.addEntry(eb.startStrField(Component.translatable("config.playerhighlighter.tracked_player"), LarsModClientConfig.trackPlayer.get())
 				.setDefaultValue("")
-				.setSaveConsumer(v -> LarsModClientConfig.trackPlayer.set(v))
+				.setSaveConsumer(v -> {LarsModClientConfig.trackPlayer.set(v); LarsModClientConfig.trackPlayer.save();})
 				.build());
 
 		highlight.addEntry(eb.startBooleanToggle(Component.translatable("config.playerhighlighter.toggle"), LarsModClientConfig.keepHighlighted.getAsBoolean())
 				.setDefaultValue(false)
-				.setSaveConsumer(LarsModClientConfig.keepHighlighted::set)
+				.setSaveConsumer(v -> {LarsModClientConfig.keepHighlighted.set(v); LarsModClientConfig.keepHighlighted.save();})
 				.build());
 
 		highlight.addEntry(eb.startBooleanToggle(Component.translatable("config.playerhighlighter.dir"), LarsModClientConfig.showDirections.getAsBoolean())
 				.setDefaultValue(false)
-				.setSaveConsumer(LarsModClientConfig.showDirections::set)
+				.setSaveConsumer(v -> {LarsModClientConfig.showDirections.set(v); LarsModClientConfig.showDirections.save();})
 				.build());
 		highlight.addEntry(eb.startBooleanToggle(Component.translatable("config.playerhighlighter.icon"), LarsModClientConfig.showIcon.getAsBoolean())
 				.setDefaultValue(true)
-				.setSaveConsumer(LarsModClientConfig.showIcon::set)
+				.setSaveConsumer(v -> {LarsModClientConfig.showIcon.set(v); LarsModClientConfig.showIcon.save();})
 				.build());
 
 		ConfigCategory self = builder.getOrCreateCategory(Component.translatable("config.category.autogreet.self"));
 		self.addEntry(eb.startBooleanToggle(Component.translatable("on"), LarsModClientConfig.selfEnabled.getAsBoolean())
 			.setDefaultValue(true)
-			.setSaveConsumer(LarsModClientConfig.selfEnabled::set)
+			.setSaveConsumer(v -> {LarsModClientConfig.selfEnabled.set(v); LarsModClientConfig.selfEnabled.save();})
 			.build());
 
 		self.addEntry(eb.startStrList(Component.translatable("config.autogreet.greetings"), new ArrayList<>(LarsModClientConfig.selfGreetings.get()))
 			.setDefaultValue(new ArrayList<>())
-			.setSaveConsumer(LarsModClientConfig.selfGreetings::set)
+			.setSaveConsumer(v -> {LarsModClientConfig.selfGreetings.set(v); LarsModClientConfig.selfGreetings.save();})
 			.build());
 
 		Minecraft client = Minecraft.getInstance();
@@ -82,15 +87,15 @@ public final class ClothConfigScreenProvider {
 		ConfigCategory other = builder.getOrCreateCategory(Component.translatable("config.category.autogreet.other"));
 		other.addEntry(eb.startBooleanToggle(Component.translatable("on"), LarsModClientConfig.otherEnabled.getAsBoolean())
 			.setDefaultValue(true)
-			.setSaveConsumer(LarsModClientConfig.otherEnabled::set)
+			.setSaveConsumer(v -> {LarsModClientConfig.otherEnabled.set(v); LarsModClientConfig.otherEnabled.save();})
 			.build());
 
 		other.addEntry(new NestedListListEntry<Pair<String, ArrayList<String>>, MultiElementListEntry<Pair<String, ArrayList<String>>>>(
 			Component.translatable("config.autogreet.other.greetings"),
-				LarsModClientConfig.otherGreetings.get(),
+				LarsModClientConfig.getOtherGreetingsParsed(),
 			true,
 			Optional::empty,
-			list -> LarsModClientConfig.otherGreetings.set((ArrayList<Pair<String, ArrayList<String>>>) list),
+                LarsModClientConfig::setOtherGreetingsParsed,
 			() -> Lists.newArrayList(new Pair<>(world != null && !world.players().isEmpty() ? world.players().getFirst().getName().getString() : "all", new ArrayList<>())),
 			eb.getResetButtonKey(), 
 			true,

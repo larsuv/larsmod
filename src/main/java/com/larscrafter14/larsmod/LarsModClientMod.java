@@ -8,38 +8,21 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import com.larscrafter14.larsmod.SuggestionProviders.ListedProvider;
 import com.larscrafter14.larsmod.SuggestionProviders.PlayerSuggestionProvider;
-import com.larscrafter14.larsmod.compat.ClothConfigScreenProvider;
-import com.mojang.brigadier.Command;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.suggestions.CustomSuggestion;
-import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.common.util.Lazy;
-import net.neoforged.neoforge.event.OnDatapackSyncEvent;
-import net.neoforged.neoforge.event.RegisterCommandsEvent;
-import net.neoforged.neoforge.event.VanillaGameEvent;
-import net.neoforged.neoforge.event.entity.EntityEvent;
-import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
-import net.neoforged.neoforge.event.entity.living.LivingEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -69,19 +52,19 @@ public class LarsModClientMod{
 						InputConstants.Type.KEYBOARD,
 						InputConstants.KEY_I,
 						CATEGORY
-						);;
+						);
 	public static KeyMapping HOLD_KEY = new KeyMapping(
 			"config.playerhighlighter.hold",
 			InputConstants.Type.KEYBOARD,
 			InputConstants.KEY_TAB,
 			CATEGORY
-	);;
+	);
 	public static KeyMapping DIR_KEY = new KeyMapping(
 			"config.playerhighlighter.dir",
 			InputConstants.Type.KEYBOARD,
 			0,
 			CATEGORY
-	);;
+	);
 	public static KeyMapping ICON_KEY = new KeyMapping(
 			"config.playerhighlighter.icon",
 			InputConstants.Type.KEYBOARD,
@@ -207,62 +190,58 @@ public class LarsModClientMod{
 
 		return Commands.literal("message")
 			.then(Commands.literal("add").then(Commands.argument("player", StringArgument.word())
-					//.suggests(new PlayerSuggestionProvider(List.of("all")))
+					.suggests(new CustomSuggestion.BrigadierWrapper<>(new PlayerSuggestionProvider(List.of("all"))))
 					.then(Commands.argument("message", StringArgument.string()).executes(ctx -> {
 				String msg = StringArgument.getString(ctx, "message");
 				String playerName = StringArgument.getString(ctx, "player");
-				if (LarsModClientConfig.otherGreetings.get().stream().anyMatch(p -> p.getD().contains(playerName))) {
-					if (LarsModClientConfig.otherGreetings.get().stream().anyMatch(p -> p.getL().contains(msg))){
+				if (LarsModClientConfig.getOtherGreetingsParsed().stream().anyMatch(p -> p.getD().contains(playerName))) {
+					if (LarsModClientConfig.getOtherGreetingsParsed().stream().anyMatch(p -> p.getL().contains(msg) && p.getD().contains(playerName))){
 						ctx.getSource().sendSystemMessage(Component.literal("Auto greeting" + ": \"" + msg + "\" already exists for \"" + playerName + "\"."));
 						return 1;
 					}
-					for (Pair<String, ArrayList<String>> p : LarsModClientConfig.otherGreetings.get()) {
+					ArrayList<Pair<String, ArrayList<String>>> temp = LarsModClientConfig.getOtherGreetingsParsed();
+					for (Pair<String, ArrayList<String>> p : temp) {
 						if (p.getD().contains(playerName)){
 							ArrayList<String> h = p.getL();
 							h.add(msg);
-							ArrayList<Pair<String, ArrayList<String>>> temp = LarsModClientConfig.otherGreetings.get();
 							temp.remove(p);
-							temp.add(new Pair<>(p.getD(), h));
-							LarsModClientConfig.otherGreetings.set(temp);
-							LarsModClientConfig.otherGreetings.save();
+							temp.add(Pair.of(p.getD(), h));
+							LarsModClientConfig.setOtherGreetingsParsed(temp);
 							ctx.getSource().sendSystemMessage(Component.literal("Auto greeting" + ": appended \"" + msg + "\" to \"" + playerName + "\"."));
 							return 1;
 						}
 					}
 				}
-				ArrayList<Pair<String, ArrayList<String>>> temp = LarsModClientConfig.otherGreetings.get();
+				ArrayList<Pair<String, ArrayList<String>>> temp = LarsModClientConfig.getOtherGreetingsParsed();
 				temp.add(new Pair<>(playerName, new ArrayList<>(Collections.singletonList(msg))));
-				LarsModClientConfig.otherGreetings.set(temp);
-				LarsModClientConfig.otherGreetings.save();
+				LarsModClientConfig.setOtherGreetingsParsed(temp);
 				ctx.getSource().sendSystemMessage(Component.literal("Auto greeting" + ": appended \"" + msg + "\" to \"" + playerName + "\"."));
 				return 1;
 			}).then(Commands.argument("index", IntegerArgument.integer()).executes(ctx -> {
 						String msg = StringArgument.getString(ctx, "message");
 						String playerName = StringArgument.getString(ctx, "player");
 						int index = IntegerArgument.getInteger(ctx, "index");
-						if (LarsModClientConfig.otherGreetings.get().stream().anyMatch(p -> p.getD().contains(playerName))) {
-							if (LarsModClientConfig.otherGreetings.get().stream().anyMatch(p -> p.getL().contains(msg))){
+						if (LarsModClientConfig.getOtherGreetingsParsed().stream().anyMatch(p -> p.getD().contains(playerName))) {
+							if (LarsModClientConfig.getOtherGreetingsParsed().stream().anyMatch(p -> p.getL().contains(msg) && p.getD().contains(playerName))){
 								ctx.getSource().sendSystemMessage(Component.literal("Auto greeting" + ": \"" + msg + "\" already exists for \"" + playerName + "\"."));
 								return 1;
 							}
-							for (Pair<String, ArrayList<String>> p : LarsModClientConfig.otherGreetings.get()) {
+							ArrayList<Pair<String, ArrayList<String>>> temp = LarsModClientConfig.getOtherGreetingsParsed();
+							for (Pair<String, ArrayList<String>> p : temp) {
 								if (p.getD().contains(playerName)){
 									ArrayList<String> h = p.getL();
 									h.add(index, msg);
-									ArrayList<Pair<String, ArrayList<String>>> temp = LarsModClientConfig.otherGreetings.get();
 									temp.remove(p);
 									temp.add(new Pair<>(p.getD(), h));
-									LarsModClientConfig.otherGreetings.set(temp);
-									LarsModClientConfig.otherGreetings.save();
+									LarsModClientConfig.setOtherGreetingsParsed(temp);
 									ctx.getSource().sendSystemMessage(Component.literal("Auto greeting: appended \"" + msg + "\" to \"" + playerName + "\" at index " + index + "."));
 									return 1;
 								}
 							}
 						}
-						ArrayList<Pair<String, ArrayList<String>>> temp = LarsModClientConfig.otherGreetings.get();
+						ArrayList<Pair<String, ArrayList<String>>> temp = LarsModClientConfig.getOtherGreetingsParsed();
 						temp.add(index, new Pair<>(playerName, new ArrayList<>(Collections.singletonList(msg))));
-						LarsModClientConfig.otherGreetings.set(temp);
-						LarsModClientConfig.otherGreetings.save();
+						LarsModClientConfig.setOtherGreetingsParsed(temp);
 						ctx.getSource().sendSystemMessage(Component.literal("Auto greeting" + ": appended \"" + msg + "\" to \"" + playerName + "\" at index " + index + "."));
 						return 1;
 					})))))
@@ -271,12 +250,11 @@ public class LarsModClientMod{
 					.then(Commands.argument("player", StringArgument.word())
 							.suggests(new CustomSuggestion.BrigadierWrapper<>(new ListedProvider()))
 							.executes(ctx->{
-						for (Pair<String, ArrayList<String>> p : LarsModClientConfig.otherGreetings.get()) {
+								ArrayList<Pair<String, ArrayList<String>>> temp = LarsModClientConfig.getOtherGreetingsParsed();
+						for (Pair<String, ArrayList<String>> p : temp) {
 							if (p.getD().contains(StringArgument.getString(ctx, "player"))){
-								ArrayList<Pair<String, ArrayList<String>>> temp = LarsModClientConfig.otherGreetings.get();
 								temp.remove(p);
-								LarsModClientConfig.otherGreetings.set(temp);
-								LarsModClientConfig.otherGreetings.save();
+								LarsModClientConfig.setOtherGreetingsParsed(temp);
 								ctx.getSource().sendSystemMessage(Component.literal("Auto greeting" + ": removed \"" + StringArgument.getString(ctx, "player") + "\"."));
 								return 1;
 							}
@@ -286,16 +264,15 @@ public class LarsModClientMod{
 					}).then(Commands.argument("message", StringArgument.string())
 									.suggests(new CustomSuggestion.BrigadierWrapper<>(new ListedProvider(true)))
 									.executes(ctx -> {
-						for (Pair<String, ArrayList<String>> p : LarsModClientConfig.otherGreetings.get()) {
+						ArrayList<Pair<String, ArrayList<String>>> temp = LarsModClientConfig.getOtherGreetingsParsed();
+						for (Pair<String, ArrayList<String>> p : temp) {
 							if (p.getD().contains(StringArgument.getString(ctx, "player"))){
 								if (p.getL().contains(StringArgument.getString(ctx, "message"))){
 									ArrayList<String> h = p.getL();
 									h.removeIf(k -> Objects.equals(k, StringArgument.getString(ctx, "message")));
-									ArrayList<Pair<String, ArrayList<String>>> temp = LarsModClientConfig.otherGreetings.get();
 									temp.remove(p);
 									temp.add(new Pair<>(p.getD(), h));
-									LarsModClientConfig.otherGreetings.set(temp);
-									LarsModClientConfig.otherGreetings.save();
+									LarsModClientConfig.setOtherGreetingsParsed(temp);
 									ctx.getSource().sendSystemMessage(Component.literal("Auto greeting" + ": removed \"" + StringArgument.getString(ctx, "message") + "\" from \""+ StringArgument.getString(ctx, "player") +"\"."));
 									return 1;
 								}
@@ -309,12 +286,11 @@ public class LarsModClientMod{
 
 				.then(Commands.literal("@all")
 					.executes(ctx -> {
-						if (LarsModClientConfig.otherGreetings.get().isEmpty()) {
+						if (LarsModClientConfig.getOtherGreetingsParsed().isEmpty()) {
 							ctx.getSource().sendSystemMessage(Component.literal("Auto greeting" + " is already empty."));
 							return 1;
 						}
-						LarsModClientConfig.otherGreetings.set(new ArrayList<>());
-						LarsModClientConfig.otherGreetings.save();
+						LarsModClientConfig.setOtherGreetingsParsed(new ArrayList<>());
 						ctx.getSource().sendSystemMessage(Component.literal("Auto greeting" + ": all entries cleared."));
 						return 1;
 					})
@@ -323,7 +299,7 @@ public class LarsModClientMod{
 
 			.then(Commands.literal("list")
 				.executes(ctx -> {
-					sendPair(ctx.getSource(), LarsModClientConfig.otherGreetings.get());
+					sendPair(ctx.getSource(), LarsModClientConfig.getOtherGreetingsParsed());
 					return 1;
 				})
 			);
@@ -343,7 +319,7 @@ public class LarsModClientMod{
 			LarsModClientConfig.showIcon.set(!LarsModClientConfig.showIcon.getAsBoolean());
 			LarsModClientConfig.showIcon.save();
 		}
-	};
+	}
 
 
 	@SubscribeEvent // on the mod event bus only on the physical client
@@ -457,7 +433,7 @@ public class LarsModClientMod{
 									ctx.getSource().sendSystemMessage(Component.translatable("command.playerhighlighter.general", Component.translatable("command.tracking.status",LarsModClientConfig.trackPlayer)));
 									return 1;
 								}).then(Commands.argument("player", StringArgument.word())
-										//.suggests(new PlayerSuggestionProvider())
+										.suggests(new CustomSuggestion.BrigadierWrapper<>(new PlayerSuggestionProvider()))
 										.executes(ctx->{
 									LarsModClientConfig.trackPlayer.set(StringArgument.getString(ctx, "player"));
 									LarsModClientConfig.trackPlayer.save();

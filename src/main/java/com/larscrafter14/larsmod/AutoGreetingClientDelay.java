@@ -204,7 +204,7 @@ public class AutoGreetingClientDelay {
 				continue;
 			}
 
-			for (Pair<String, ArrayList<String>> greetingPair : LarsModClientConfig.otherGreetings.get()) {
+			for (Pair<String, ArrayList<String>> greetingPair : LarsModClientConfig.getOtherGreetingsParsed()) {
 				if (greetingPair.getL() == null || greetingPair.getL().isEmpty()) {
 					continue;
 				}
