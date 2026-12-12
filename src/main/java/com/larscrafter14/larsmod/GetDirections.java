@@ -1,4 +1,4 @@
-package com.larscrafter14.testmod.client;
+package com.larscrafter14.larsmod;
 
 import java.util.ArrayList;
 import java.util.List;

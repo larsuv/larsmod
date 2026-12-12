@@ -1,13 +1,11 @@
-package com.larscrafter14.testmod.client.compat;
+package com.larscrafter14.larsmod.compat;
 
 import java.util.ArrayList;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
 import com.google.common.collect.Lists;
-import com.larscrafter14.testmod.client.LarsModClientConfig;
-import com.larscrafter14.testmod.client.LarsModClientConfigHolder;
-
+import com.larscrafter14.larsmod.LarsModClientConfig;
 import me.shedaniel.clothconfig2.api.ConfigBuilder;
 import me.shedaniel.clothconfig2.api.ConfigCategory;
 import me.shedaniel.clothconfig2.api.ConfigEntryBuilder;
@@ -18,6 +16,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.Component;
+import net.neoforged.fml.ModContainer;
 
 public final class ClothConfigScreenProvider {
 	public static class Pair<D, L> {
@@ -38,70 +37,60 @@ public final class ClothConfigScreenProvider {
 	}
 
 	@SuppressWarnings("null")
-	public static Screen create(Screen parent) {
-		LarsModClientConfig current = LarsModClientConfigHolder.get();
-		LarsModClientConfig editing = current.copy();
+	public static Screen create(final ModContainer mod, Screen parent) {
 
 		ConfigBuilder builder = ConfigBuilder.create()
 			.setParentScreen(parent)
 			.setTitle(Component.translatable("config.category.larsmod.general"));
 
-		builder.setSavingRunnable(() -> {
-			LarsModClientConfigHolder.set(editing);
-			LarsModClientConfigHolder.save();
-		});
-
 		ConfigEntryBuilder eb = builder.entryBuilder();
 
 
 		ConfigCategory highlight = builder.getOrCreateCategory(Component.translatable("config.category.playerhighlighter"));
-		highlight.addEntry(eb.startStrField(Component.translatable("config.playerhighlighter.tracked_player"), editing.trackPlayer)
+		highlight.addEntry(eb.startStrField(Component.translatable("config.playerhighlighter.tracked_player"), LarsModClientConfig.trackPlayer.get())
 				.setDefaultValue("")
-				.setSaveConsumer(v -> editing.trackPlayer = v)
+				.setSaveConsumer(v -> LarsModClientConfig.trackPlayer.set(v))
 				.build());
 
-		highlight.addEntry(eb.startBooleanToggle(Component.translatable("config.playerhighlighter.toggle"), editing.keepHighlighted)
+		highlight.addEntry(eb.startBooleanToggle(Component.translatable("config.playerhighlighter.toggle"), LarsModClientConfig.keepHighlighted.getAsBoolean())
 				.setDefaultValue(false)
-				.setSaveConsumer(v -> editing.keepHighlighted = v)
+				.setSaveConsumer(LarsModClientConfig.keepHighlighted::set)
 				.build());
 
-		highlight.addEntry(eb.startBooleanToggle(Component.translatable("config.playerhighlighter.dir"), editing.showDirections)
+		highlight.addEntry(eb.startBooleanToggle(Component.translatable("config.playerhighlighter.dir"), LarsModClientConfig.showDirections.getAsBoolean())
 				.setDefaultValue(false)
-				.setSaveConsumer(v -> editing.showDirections = v)
+				.setSaveConsumer(LarsModClientConfig.showDirections::set)
 				.build());
-		highlight.addEntry(eb.startBooleanToggle(Component.translatable("config.playerhighlighter.icon"), editing.showIcon)
+		highlight.addEntry(eb.startBooleanToggle(Component.translatable("config.playerhighlighter.icon"), LarsModClientConfig.showIcon.getAsBoolean())
 				.setDefaultValue(true)
-				.setSaveConsumer(v -> editing.showIcon = v)
+				.setSaveConsumer(LarsModClientConfig.showIcon::set)
 				.build());
 
 		ConfigCategory self = builder.getOrCreateCategory(Component.translatable("config.category.autogreet.self"));
-		self.addEntry(eb.startBooleanToggle(Component.translatable("on"), editing.selfEnabled)
+		self.addEntry(eb.startBooleanToggle(Component.translatable("on"), LarsModClientConfig.selfEnabled.getAsBoolean())
 			.setDefaultValue(true)
-			.setSaveConsumer(v -> editing.selfEnabled = v)
+			.setSaveConsumer(LarsModClientConfig.selfEnabled::set)
 			.build());
 
-		self.addEntry(eb.startStrList(Component.translatable("config.autogreet.greetings"), new ArrayList<>(editing.selfGreetings))
+		self.addEntry(eb.startStrList(Component.translatable("config.autogreet.greetings"), new ArrayList<>(LarsModClientConfig.selfGreetings.get()))
 			.setDefaultValue(new ArrayList<>())
-			.setSaveConsumer(v -> {
-				editing.selfGreetings.clear();
-				editing.selfGreetings.addAll(v);
-			})
+			.setSaveConsumer(LarsModClientConfig.selfGreetings::set)
 			.build());
 
 		Minecraft client = Minecraft.getInstance();
 		ClientLevel world = client.level;
 		ConfigCategory other = builder.getOrCreateCategory(Component.translatable("config.category.autogreet.other"));
-		other.addEntry(eb.startBooleanToggle(Component.translatable("on"), editing.otherEnabled)
+		other.addEntry(eb.startBooleanToggle(Component.translatable("on"), LarsModClientConfig.otherEnabled.getAsBoolean())
 			.setDefaultValue(true)
-			.setSaveConsumer(v -> editing.otherEnabled = v)
+			.setSaveConsumer(LarsModClientConfig.otherEnabled::set)
 			.build());
 
 		other.addEntry(new NestedListListEntry<Pair<String, ArrayList<String>>, MultiElementListEntry<Pair<String, ArrayList<String>>>>(
 			Component.translatable("config.autogreet.other.greetings"),
-			editing.otherGreetings,
+				LarsModClientConfig.otherGreetings.get(),
 			true,
 			Optional::empty,
-			list -> {editing.otherGreetings.clear(); editing.otherGreetings.addAll(list);},
+			list -> LarsModClientConfig.otherGreetings.set((ArrayList<Pair<String, ArrayList<String>>>) list),
 			() -> Lists.newArrayList(new Pair<>(world != null && !world.players().isEmpty() ? world.players().getFirst().getName().getString() : "all", new ArrayList<>())),
 			eb.getResetButtonKey(), 
 			true,

@@ -1,4 +1,4 @@
-package com.larscrafter14.testmod.client;
+package com.larscrafter14.larsmod;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -17,6 +17,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 public class PlayerHighlighterHud {
 	public static void render(GuiGraphicsExtractor graphics) {

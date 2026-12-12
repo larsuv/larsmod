@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "package": "com.larscrafter14.larsmod.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "EntityGlowingMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  }
+}

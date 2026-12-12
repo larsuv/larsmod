@@ -1,4 +1,4 @@
-package com.larscrafter14.testmod.client.compat;
+package com.larscrafter14.larsmod.compat;
 
 import net.minecraft.client.gui.screens.Screen;
 

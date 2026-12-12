@@ -1,4 +1,4 @@
-package com.larscrafter14.testmod.client;
+package com.larscrafter14.larsmod;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -12,22 +12,22 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-import com.larscrafter14.testmod.client.compat.ClothConfigScreenProvider.Pair;
+import com.larscrafter14.larsmod.compat.ClothConfigScreenProvider.Pair;
 import com.mojang.authlib.GameProfile;
 
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.PlayerInfo;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 
+@EventBusSubscriber(modid = LarsModClientMod.MOD_ID, value = Dist.CLIENT)
 public class AutoGreetingClientDelay {
 	private static PendingSelfGreeting selfPending = null;
 	private static final Map<String, PendingGreeting> pending = new HashMap<>();
 	private static final Set<UUID> knownPlayerUuids = new HashSet<>();
-	private static boolean registered = false;
 
-	public static void init() {
-		registerIfNeeded();
-	}
 
 	public static void resetPlayerTracking() {
 		knownPlayerUuids.clear();
@@ -40,21 +40,12 @@ public class AutoGreetingClientDelay {
 		}
 
 		pending.put(uuid, new PendingGreeting(playerName, uuid, 20));
-		registerIfNeeded();
 	}
-
-	private static void registerIfNeeded() {
-		if (registered) {
-			return;
-		}
-
-		registered = true;
-
-		ClientTickEvents.END_CLIENT_TICK.register(client -> {
-			updatePlayerTracking(client);
-			processSelfGreeting(client);
-			processPendingGreetings(client);
-		});
+	@SubscribeEvent // on the game event bus only on the physical client
+	public static void onClientTick(ClientTickEvent.Post event){
+		updatePlayerTracking(Minecraft.getInstance());
+		processSelfGreeting(Minecraft.getInstance());
+		processPendingGreetings(Minecraft.getInstance());
 	}
 
 	@SuppressWarnings("null")
@@ -112,7 +103,7 @@ public class AutoGreetingClientDelay {
 	}
 
 	private static boolean shouldGreetOtherPlayer() {
-        return LarsModClientMod.CONFIG.otherEnabled;
+        return LarsModClientConfig.otherEnabled.getAsBoolean();
     }
 
 	private static UUID getProfileUuid(GameProfile profile) {
@@ -125,7 +116,6 @@ public class AutoGreetingClientDelay {
 		if (uuid != null) {
 			return uuid;
 		}
-
 		return invokeUuidMethod(profile, "getId");
 	}
 
@@ -209,12 +199,12 @@ public class AutoGreetingClientDelay {
 				continue;
 			}
 
-			if (!LarsModClientMod.CONFIG.otherEnabled) {
+			if (!LarsModClientConfig.otherEnabled.getAsBoolean()) {
 				it.remove();
 				continue;
 			}
 
-			for (Pair<String, ArrayList<String>> greetingPair : LarsModClientMod.CONFIG.otherGreetings) {
+			for (Pair<String, ArrayList<String>> greetingPair : LarsModClientConfig.otherGreetings.get()) {
 				if (greetingPair.getL() == null || greetingPair.getL().isEmpty()) {
 					continue;
 				}
@@ -247,7 +237,6 @@ public class AutoGreetingClientDelay {
 
 	public static void greetSelfAfter1Second() {
 		selfPending = new PendingSelfGreeting(20);
-		registerIfNeeded();
 	}
 
 	private static class PendingSelfGreeting {
@@ -263,7 +252,7 @@ public class AutoGreetingClientDelay {
 	}
 
 	private static void sendSelfGreeting(Minecraft client) {
-		if (!LarsModClientMod.CONFIG.selfEnabled) {
+		if (!LarsModClientConfig.selfEnabled.getAsBoolean()) {
 			return;
 		}
 
@@ -287,7 +276,7 @@ public class AutoGreetingClientDelay {
 		@SuppressWarnings("null")
 		String level = Integer.toString(client.player.experienceLevel);
 
-		for (String msg : LarsModClientMod.CONFIG.selfGreetings) {
+		for (String msg : LarsModClientConfig.selfGreetings.get()) {
 			if (msg == null || msg.isBlank()) {
 				continue;
 			}

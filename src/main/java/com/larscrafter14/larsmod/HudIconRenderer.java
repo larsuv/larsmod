@@ -1,15 +1,19 @@
-package com.larscrafter14.testmod.client;
+package com.larscrafter14.larsmod;
 
 import java.util.List;
 import java.util.Objects;
 
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
+@EventBusSubscriber(modid = LarsModClientMod.MOD_ID, value = Dist.CLIENT)
 public final class HudIconRenderer {
 	private static final Identifier ICON = Identifier.fromNamespaceAndPath(
 			LarsModClientMod.MOD_ID,
@@ -24,10 +28,10 @@ public final class HudIconRenderer {
 	private HudIconRenderer() {
 	}
 
-	@SuppressWarnings("null")
-	public static void register() {
-		HudElementRegistry.attachElementBefore(
-			VanillaHudElements.CHAT,
+	@SubscribeEvent
+	public static void registerLayers(RegisterGuiLayersEvent event) {
+		event.registerBelow(
+			VanillaGuiLayers.CHAT,
 			HUD_ELEMENT_ID,
 			HudIconRenderer::render
 		);
@@ -40,7 +44,7 @@ public final class HudIconRenderer {
 			return;
 		}
 
-		if (!LarsModClientMod.areIconsShown() || (!LarsModClientMod.isHighlightActive() && LarsModClientMod.CONFIG.trackPlayer.isEmpty())) {
+		if (!LarsModClientMod.areIconsShown() || (!LarsModClientMod.isHighlightActive() && LarsModClientConfig.trackPlayer.get().isEmpty())) {
 			return;
 		}
 
@@ -51,7 +55,7 @@ public final class HudIconRenderer {
 
 		int size = 9;
 		for (GetDirections.ScreenResult screenResult : results) {
-			if ((!Objects.equals(LarsModClientMod.CONFIG.trackPlayer, screenResult.PlayerName()) && !LarsModClientMod.isHighlightActive()) || screenResult.PlayerName().isBlank()){
+			if ((!Objects.equals(LarsModClientConfig.trackPlayer.get(), screenResult.PlayerName()) && !LarsModClientMod.isHighlightActive()) || screenResult.PlayerName().isBlank()){
 				continue;
 			}
 			int x = Math.round(screenResult.x() - size / 2.0F);
