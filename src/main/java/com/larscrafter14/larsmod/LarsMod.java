@@ -20,6 +20,6 @@ public class LarsMod {
 
         // Register our mod's ModLarsModClientConfigSpec so that FML can create and load the LarsModClientConfig file for us
         modContainer.registerConfig(ModConfig.Type.CLIENT, LarsModClientConfig.SPEC);
-        modContainer.registerExtensionPoint(IConfigScreenFactory.class, ClothConfigScreenProvider::create );
+        modContainer.registerExtensionPoint(IConfigScreenFactory.class, OptionalClothConfigBridge::create );
     }
 }
