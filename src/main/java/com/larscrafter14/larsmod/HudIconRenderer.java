@@ -10,8 +10,8 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 
 @EventBusSubscriber(modid = LarsModClientMod.MOD_ID, value = Dist.CLIENT)
 public final class HudIconRenderer {
@@ -29,9 +29,9 @@ public final class HudIconRenderer {
 	}
 
 	@SubscribeEvent
-	public static void registerLayers(RegisterGuiLayersEvent event) {
+	public static void registerLayers(RegisterHudLayersEvent event) {
 		event.registerBelow(
-			VanillaGuiLayers.CHAT,
+			VanillaHudLayers.CHAT,
 			HUD_ELEMENT_ID,
 			HudIconRenderer::render
 		);

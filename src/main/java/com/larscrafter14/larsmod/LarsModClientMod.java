@@ -20,9 +20,9 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -349,9 +349,9 @@ public class LarsModClientMod{
 	}
 
 	@SubscribeEvent
-	public static void registerLayers(RegisterGuiLayersEvent event) {
+	public static void registerLayers(RegisterHudLayersEvent event) {
 		event.registerBelow(
-				VanillaGuiLayers.OVERLAY_MESSAGE,
+				VanillaHudLayers.OVERLAY_MESSAGE,
 				Identifier.fromNamespaceAndPath(MOD_ID, "hud"),
 				PlayerHighlighterHud::render
 		);
