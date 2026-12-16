@@ -30,7 +30,7 @@ displayName="${mod_name}" #mandatory
 displayURL="https://github.com/larsuv/larsmod" #optional
 
 # A file name (in the root of the mod JAR) containing a logo for display
-#logoFile="icon.png" #optional
+logoFile="assets/larsmod/icon.png" #optional
 
 iconFile="assets/larsmod/icon.png" #optional
 
