@@ -68,6 +68,20 @@ public class LarsModClientConfig {
             .define("showIcon", true);
     public static ModConfigSpec.ConfigValue<String> trackPlayer = BUILDER
             .define("trackPlayer", "");
+    public static final ModConfigSpec.BooleanValue showSphere = BUILDER
+            .define("showSphere", true);
+    public static ModConfigSpec.ConfigValue<Integer> radius = BUILDER
+            .define("radius", 96);
+    public static ModConfigSpec.ConfigValue<Integer> x = BUILDER
+            .define("x", 0);
+    public static ModConfigSpec.ConfigValue<Integer> y = BUILDER
+            .define("y", 64);
+    public static ModConfigSpec.ConfigValue<Integer> z = BUILDER
+            .define("z", 0);
+    public static ModConfigSpec.ConfigValue<Integer> layer = BUILDER
+            .define("layer", 64);
+    public static final ModConfigSpec.BooleanValue oneLayer = BUILDER
+            .define("oneLayer", false);
 
     static final ModConfigSpec SPEC = BUILDER.build();
 

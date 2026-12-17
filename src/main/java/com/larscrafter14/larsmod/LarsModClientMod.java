@@ -1,27 +1,23 @@
 package com.larscrafter14.larsmod;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import com.larscrafter14.larsmod.SuggestionProviders.ListedProvider;
 import com.larscrafter14.larsmod.SuggestionProviders.PlayerSuggestionProvider;
+import com.larscrafter14.larsmod.sphere.Sphere;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.suggestions.CustomSuggestion;
+import net.minecraft.core.BlockPos;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
-import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
-import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import org.slf4j.Logger;
@@ -36,10 +32,14 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
+import static net.minecraft.util.Mth.ceil;
+import static net.minecraft.util.Mth.lengthSquared;
+
 @Mod(value = LarsModClientMod.MOD_ID, dist = Dist.CLIENT)
 @EventBusSubscriber(modid = LarsModClientMod.MOD_ID, value = Dist.CLIENT)
 public class LarsModClientMod{
-	public static final String MOD_ID = "larsmod";
+	private static final List<BlockPos> h = new ArrayList<>(List.of());
+    public static final String MOD_ID = "larsmod";
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
 	public static long joinWorldAt = 0L;
@@ -321,6 +321,10 @@ public class LarsModClientMod{
 		}
 	}
 
+	@SubscribeEvent
+	public static void registerGeometry(SubmitCustomGeometryEvent event) {
+		Sphere.render(event.getPoseStack(), event.getSubmitNodeCollector(), event.getLevelRenderState().cameraRenderState.pos);
+	}
 
 	@SubscribeEvent // on the mod event bus only on the physical client
 	public static void registerBindings(RegisterKeyMappingsEvent event) {
@@ -337,15 +341,66 @@ public class LarsModClientMod{
 		event.register(ICON_KEY);
 	}
 
+	public static void createShape(){
+		h.clear();
+        BlockPos origin = new BlockPos(LarsModClientConfig.x.get(), LarsModClientConfig.y.get(), LarsModClientConfig.z.get());
+		double invRadius= 1 / (LarsModClientConfig.radius.get().doubleValue());
+		int ceilRadius = ceil(LarsModClientConfig.radius.get());
+
+		double nextXn = 0.0 ;
+		x:
+		for (int x=0; x < ceilRadius; x++) {
+			double xn = nextXn;
+			nextXn = (x + 1) * invRadius;
+			double nextYn = 0.0;
+			y:
+			for (int y=0; y < ceilRadius; y++) {
+				double yn = nextYn;
+				nextYn = (y + 1) * invRadius;
+				double nextZn = 0.0;
+				for (int z=0; z < ceilRadius; z++) {
+					double zn = nextZn;
+					nextZn = (z + 1) * invRadius;
+
+					double distanceSq = lengthSquared(xn, yn, zn);
+					if (distanceSq > 1) {
+						if (z == 0) {
+							if (y == 0) {
+								break x;
+							}
+							break y;
+						}
+						break;
+					}
+
+
+					if (lengthSquared(nextXn, yn, zn) <= 1 && lengthSquared(xn, nextYn, zn) <= 1 && lengthSquared(xn, yn, nextZn) <= 1) {
+						continue;
+					}
+
+
+					h.add(new BlockPos(origin.getX() + x, origin.getY() + y, origin.getZ() + z));
+					h.add(new BlockPos(origin.getX() - x, origin.getY() + y, origin.getZ() + z));
+					h.add(new BlockPos(origin.getX() + x, origin.getY() - y, origin.getZ() + z));
+					h.add(new BlockPos(origin.getX() + x, origin.getY() + y, origin.getZ() - z));
+					h.add(new BlockPos(origin.getX() - x, origin.getY() - y, origin.getZ() + z));
+					h.add(new BlockPos(origin.getX() + x, origin.getY() - y, origin.getZ() - z));
+					h.add(new BlockPos(origin.getX() - x, origin.getY() + y, origin.getZ() - z));
+					h.add(new BlockPos(origin.getX() - x, origin.getY() - y, origin.getZ() - z));
+				}
+			}
+		}
+		Sphere.buildUniqueEdges(h);
+	}
 	@SubscribeEvent
 	public static void onJoin(PlayerEvent.PlayerLoggedInEvent event){
-			LarsModClientMod.joinWorldAt = System.currentTimeMillis();
-			AutoGreetingClientDelay.resetPlayerTracking();
-			if (!LarsModClientConfig.selfEnabled.getAsBoolean()) {
-				return;
-			}
+		LarsModClientMod.joinWorldAt = System.currentTimeMillis();
+		AutoGreetingClientDelay.resetPlayerTracking();
+		if (!LarsModClientConfig.selfEnabled.getAsBoolean()) {
+			return;
+		}
 
-			AutoGreetingClientDelay.greetSelfAfter1Second();
+		AutoGreetingClientDelay.greetSelfAfter1Second();
 	}
 
 	@SubscribeEvent
@@ -359,6 +414,7 @@ public class LarsModClientMod{
 
 	@SubscribeEvent
 	public static void onClientSetup(FMLClientSetupEvent event) {
+		createShape();
 		LOGGER.info("[LarsMod] Client initialized");
 	}
 	@SubscribeEvent // on the game event bus
@@ -424,7 +480,8 @@ public class LarsModClientMod{
 										}))
 
 										.then(buildStringPairNode()
-										))).then(Commands.literal("playerHighlighter")
+										)))
+						.then(Commands.literal("playerHighlighter")
 								.then(Commands.literal("track").executes(ctx->{
 									if (Objects.equals(LarsModClientConfig.trackPlayer.get(), "")){
 										ctx.getSource().sendSystemMessage(Component.translatable("command.playerhighlighter.general", Component.translatable("command.not_tracking")));
@@ -515,6 +572,50 @@ public class LarsModClientMod{
 											ctx.getSource().sendSystemMessage(Component.translatable("command.playerhighlighter.general", Component.translatable("command.playerhighlighter.icon", Component.translatable("command.status", (LarsModClientConfig.showIcon.getAsBoolean() ? Component.translatable("on"): Component.translatable("off"))))));
 											return 1;
 										}))))
+						.then(Commands.literal("sphere")
+								.then(Commands.literal("toggle").executes(ctx->{
+									LarsModClientConfig.showSphere.set(!LarsModClientConfig.showSphere.getAsBoolean());
+									LarsModClientConfig.showSphere.save();
+									ctx.getSource().sendSystemMessage(Component.translatable("command.sphere.general", Component.translatable("command.sphere.sphere", Component.translatable("command.status", (LarsModClientConfig.showSphere.getAsBoolean() ? Component.translatable("on"): Component.translatable("off"))))));
+									return 1;
+								}))
+								.then(Commands.argument("x", IntegerArgument.integer()).executes(_ -> 0)
+								.then(Commands.argument("y", IntegerArgument.integer()).executes(_ -> 0)
+								.then(Commands.argument("z", IntegerArgument.integer()).executes(ctx->{
+									LarsModClientConfig.x.set(IntegerArgument.getInteger(ctx, "x"));
+									LarsModClientConfig.x.save();
+									ctx.getSource().sendSystemMessage(Component.translatable("command.sphere.general", Component.translatable("command.sphere.x", Component.translatable("command.status", (LarsModClientConfig.x.get())))));
+									LarsModClientConfig.y.set(IntegerArgument.getInteger(ctx, "y"));
+									LarsModClientConfig.y.save();
+									ctx.getSource().sendSystemMessage(Component.translatable("command.sphere.general", Component.translatable("command.sphere.y", Component.translatable("command.status", (LarsModClientConfig.y.get())))));
+									LarsModClientConfig.z.set(IntegerArgument.getInteger(ctx, "z"));
+									LarsModClientConfig.z.save();
+									ctx.getSource().sendSystemMessage(Component.translatable("command.sphere.general", Component.translatable("command.sphere.z", Component.translatable("command.status", (LarsModClientConfig.z.get())))));
+									createShape();
+									return 1;
+								}))))
+								.then(Commands.literal("radius").then(Commands.argument("radius", IntegerArgument.integer()).executes(ctx->{
+									LarsModClientConfig.radius.set(IntegerArgument.getInteger(ctx, "radius"));
+									LarsModClientConfig.radius.save();
+									ctx.getSource().sendSystemMessage(Component.translatable("command.sphere.general", Component.translatable("command.sphere.radius", Component.translatable("command.status", (LarsModClientConfig.radius.get())))));
+									createShape();
+									return 1;
+								})))
+								.then(Commands.literal("layer").then(Commands.argument("layer", IntegerArgument.integer()).executes(ctx->{
+									LarsModClientConfig.layer.set(IntegerArgument.getInteger(ctx, "layer"));
+									LarsModClientConfig.layer.save();
+									ctx.getSource().sendSystemMessage(Component.translatable("command.sphere.general", Component.translatable("command.sphere.layer", Component.translatable("command.status", (LarsModClientConfig.layer.get())))));
+									createShape();
+									return 1;
+								})))
+								.then(Commands.literal("oneLayer").then(Commands.literal("toggle").executes(ctx->{
+									LarsModClientConfig.oneLayer.set(!LarsModClientConfig.oneLayer.getAsBoolean());
+									LarsModClientConfig.oneLayer.save();
+									ctx.getSource().sendSystemMessage(Component.translatable("command.sphere.general", Component.translatable("command.sphere.onelayer", Component.translatable("command.status", (LarsModClientConfig.oneLayer.getAsBoolean() ? Component.translatable("on"): Component.translatable("off"))))));
+									createShape();
+									return 1;
+								})))
+						)
 		);
 	}
 }
