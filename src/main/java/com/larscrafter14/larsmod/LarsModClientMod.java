@@ -601,20 +601,20 @@ public class LarsModClientMod{
 									createShape();
 									return 1;
 								})))
-								.then(Commands.literal("layer").then(Commands.argument("layer", IntegerArgument.integer()).executes(ctx->{
-									LarsModClientConfig.layer.set(IntegerArgument.getInteger(ctx, "layer"));
-									LarsModClientConfig.layer.save();
-									ctx.getSource().sendSystemMessage(Component.translatable("command.sphere.general", Component.translatable("command.sphere.layer", Component.translatable("command.status", (LarsModClientConfig.layer.get())))));
-									createShape();
-									return 1;
-								})))
 								.then(Commands.literal("oneLayer").then(Commands.literal("toggle").executes(ctx->{
 									LarsModClientConfig.oneLayer.set(!LarsModClientConfig.oneLayer.getAsBoolean());
 									LarsModClientConfig.oneLayer.save();
 									ctx.getSource().sendSystemMessage(Component.translatable("command.sphere.general", Component.translatable("command.sphere.onelayer", Component.translatable("command.status", (LarsModClientConfig.oneLayer.getAsBoolean() ? Component.translatable("on"): Component.translatable("off"))))));
 									createShape();
 									return 1;
-								})))
+								}))
+								.then(Commands.literal("layer").then(Commands.argument("layer", IntegerArgument.integer()).executes(ctx->{
+									LarsModClientConfig.layer.set(IntegerArgument.getInteger(ctx, "layer"));
+									LarsModClientConfig.layer.save();
+									ctx.getSource().sendSystemMessage(Component.translatable("command.sphere.general", Component.translatable("command.sphere.layer", Component.translatable("command.status", (LarsModClientConfig.layer.get())))));
+									createShape();
+									return 1;
+								}))))
 						)
 		);
 	}
